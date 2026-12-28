@@ -57,19 +57,26 @@ function byName(a, b) {
   return String(a.name || a.host || "").localeCompare(String(b.name || b.host || ""))
 }
 
-// Running sessions, one per connection, by name. Of two sessions for one connection the first
-// listed wins, which is the newest: the contract has `omaremote-session list` sort newest first.
-// No prototype on the maps below: a connection id like "constructor" must not find Object's member.
-// At most `max` (MAX_ACTIVE when left out).
+function isSsh(session) {
+  return String((session && session.protocol) || "").toLowerCase() === "ssh"
+}
+
+// Running sessions by name, at most `max` (MAX_ACTIVE when left out). An SSH connection can have
+// several (opened again, or the panes of a split tab), each with an `id` and a name of its own
+// ("Web Server (2)"), so each gets a row. Of any other connection only the first listed shows, which
+// is the newest: reconnecting a live remote desktop runs the old session and the new one side by
+// side, under one name, until the new one takes over.
+// No prototype on the maps here and below: a connection id like "constructor" must not find
+// Object's member.
 function activeSessions(sessions, max) {
   var seen = Object.create(null)
-  var out = []
-  ;(sessions || []).forEach(function (s) {
-    if (!isActive(s) || seen[s.connection]) return
+  return (sessions || []).filter(function (s) {
+    if (!isActive(s)) return false
+    if (isSsh(s)) return true
+    if (seen[s.connection]) return false
     seen[s.connection] = true
-    out.push(s)
-  })
-  return out.sort(byName).slice(0, max === undefined ? MAX_ACTIVE : max)
+    return true
+  }).sort(byName).slice(0, max === undefined ? MAX_ACTIVE : max)
 }
 
 // Favourite connections that are not running already (those are listed as active), by name; at
@@ -170,31 +177,33 @@ function inOwnWindow(session) {
   return typeof session.view === "string" ? session.view === "window" : session.tab === false
 }
 
-// Connection ids go on OMARemote's command line, and a program there reads one that starts with
-// "-" as an option of its own. OMARemote never makes such ids, but sync could bring one in, so the
-// panel does not pass it on.
-function isSafeId(connectionId) {
-  var id = String(connectionId === undefined || connectionId === null ? "" : connectionId)
+// Connection and session ids go on OMARemote's command line, and a program there reads one that
+// starts with "-" as an option of its own. OMARemote never makes such ids, but sync could bring one
+// in, so the panel does not pass it on.
+function isSafeId(value) {
+  var id = String(value === undefined || value === null ? "" : value)
   return id !== "" && id.charAt(0) !== "-"
 }
 
-// The command a click runs: bring the session forward, or connect. With `inWindow`, the session
-// goes to a floating window of its own on the current workspace (OMARemote 0.1.6-alpha and newer).
-// Through uwsm-app, as Omarchy launches apps, so a newly started OMARemote runs in its own unit
-// rather than as a child of the shell.
-function openCommand(connectionId, inWindow) {
-  return ["uwsm-app", "--", "omaremote", "open"].concat(inWindow ? ["--window"] : [], [String(connectionId)])
+// The command a click runs: bring a session forward (`id` is the session's), or connect a favourite
+// (`id` is the connection's; by that id OMARemote would show the newest of several sessions). With
+// `inWindow`, it goes to a floating window of its own on the current workspace (OMARemote
+// 0.1.6-alpha and newer). Through uwsm-app, as Omarchy launches apps, so a newly started OMARemote
+// runs in its own unit rather than as a child of the shell.
+function openCommand(id, inWindow) {
+  return ["uwsm-app", "--", "omaremote", "open"].concat(inWindow ? ["--window"] : [], [String(id)])
 }
 
 // The command a click on a running hotkey window runs: shown and focused, it hides, as its
-// shortcut would; otherwise it is shown and focused. Never moved to a normal workspace.
+// shortcut would; otherwise it is shown and focused. Never moved to a normal workspace. By the
+// connection's id: the shortcut is the connection's, and a session's id would only ever show it.
 function toggleCommand(connectionId) {
   return ["uwsm-app", "--", "omaremote", "toggle", String(connectionId)]
 }
 
 // The glyph for a running session, as OMARemote shows it: a terminal for SSH, a monitor otherwise.
 function sessionGlyph(session) {
-  return String((session && session.protocol) || "").toLowerCase() === "ssh" ? "\uf120" : "\uf108"
+  return isSsh(session) ? "\uf120" : "\uf108"
 }
 
 // OMARemote decides which connections open as hotkey windows (a special workspace of their own,

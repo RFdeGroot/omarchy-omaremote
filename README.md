@@ -58,7 +58,8 @@ if you no longer want it.
 ## Use
 
 - **Active**: sessions that are connecting or connected, Gliff, RDP, VNC and SSH alike. Click one
-  to bring it forward. A quick connection (one connected in OMARemote without saving it) shows
+  to bring it forward. An SSH connection with several sessions, in tabs or in the panes of a split
+  tab, has a row for each. A quick connection (one connected in OMARemote without saving it) shows
   here too, under its host. A hotkey window (a connection OMARemote shows and hides with a
   shortcut of its own) does what its shortcut does: shown and focused, it hides; otherwise it
   comes forward.
@@ -67,7 +68,8 @@ if you no longer want it.
 - **Own window**: the switch on each row (or `w`) sets where that connection opens: off, in its
   tab in OMARemote; on, in a floating window of its own on the workspace you are on. A session in
   a tab moves out of it without reconnecting, and one in its own window comes over to this
-  workspace. Running hotkey windows have no switch: they always open on their own workspace.
+  workspace. Running hotkey windows have no switch: they always open on their own workspace, as
+  does any other session of such a connection in a window of its own.
 - The button at the top right opens OMARemote itself; so does a middle click on the bar icon.
 
 | Key | In the panel |
@@ -103,10 +105,10 @@ The plugin reads what OMARemote reports and does not keep state of its own:
   answers with at most 100 favourites; each answer is held to a set size and 20 seconds (more
   counts as a failed read, and `r` tries again); the panel shows at most 64 running sessions and
   50 favourites, and every name and host as one line of at most 200 characters;
-- a click runs `omaremote open <connection>`, which asks the open OMARemote window (over
-  Quickshell IPC) to show the session or connect, or starts OMARemote to do so; with its switch
-  on for that connection, `omaremote open --window <connection>`; on a running session that
-  `omaremote-session list` marks `hotkey`, `omaremote toggle <connection>`;
+- a click runs `omaremote open <id>`, with the running session's id or the favourite's, which asks
+  the open OMARemote window (over Quickshell IPC) to show the session or connect, or starts
+  OMARemote to do so; with its switch on for that connection, `omaremote open --window <id>`; on a
+  running session that `omaremote-session list` marks `hotkey`, `omaremote toggle <connection>`;
 - the install button checks the download with `gpgv` against `omaremote-release.gpg`, OMARemote's
   release key (fingerprint `D7FC432CF643656A400BDDEB3BE7753BBB50B393`), and compares the Qt in
   the package's `.BUILDINFO` with the installed `qt6-base`, then copies it into a folder only

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "rfdegroot.omaremote",
   "name": "OMARemote: RDP, VNC, Gliff & SSH",
-  "version": "0.4.18",
+  "version": "0.4.19",
   "author": "Roelof de Groot",
   "license": "MIT",
   "description": "Remote desktop from your Omarchy bar. OMARemote connects to Windows over RDP, to any VNC server, to another Omarchy machine's Hyprland desktop over Gliff, and to servers over SSH. The bar lists your running sessions and starred connections: one click brings a session forward or connects, in a tab or a window of its own, and hotkey windows show and hide like their shortcut. No OMARemote yet? It installs the signed release for you.",

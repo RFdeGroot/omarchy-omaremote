@@ -94,14 +94,14 @@ Item {
       listProcess.running = true
   }
 
-  // Shows the connection's running session, or connects it: in a tab, or with `inWindow` in a
-  // floating window of its own. Starts OMARemote if needed.
-  function open(connectionId, inWindow) {
-    if (root.compatible && Model.isSafeId(connectionId))
-      Quickshell.execDetached(Model.openCommand(connectionId, inWindow === true))
+  // Shows the running session with this id, or connects the connection with this id: in a tab, or
+  // with `inWindow` in a floating window of its own. Starts OMARemote if needed.
+  function open(id, inWindow) {
+    if (root.compatible && Model.isSafeId(id))
+      Quickshell.execDetached(Model.openCommand(id, inWindow === true))
   }
 
-  // A running hotkey window: shown, or hidden when it is shown and focused.
+  // A connection's running hotkey window: shown, or hidden when it is shown and focused.
   function toggle(connectionId) {
     if (root.compatible && Model.isSafeId(connectionId))
       Quickshell.execDetached(Model.toggleCommand(connectionId))

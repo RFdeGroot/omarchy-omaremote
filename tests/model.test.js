@@ -32,8 +32,30 @@ const connections = [
   { id: "design", name: "Design Workstation", favourite: true, protocol: "rdp", host: "design-ws01.acme.lan" },
 ]
 
-test("active: running sessions only, one per connection, by name", () => {
+// "1" and "0" are one remote desktop reconnecting: both run until the new one takes over.
+test("active: running sessions only, the newest of a remote desktop's, by name", () => {
   assert.deepStrictEqual(Model.activeSessions(sessions).map(s => s.id), ["2", "1"])
+})
+
+// An SSH connection opened again, or a split tab's panes: one connection, a session each.
+test("every running session of an SSH connection has a row, and its favourite hides until all end", () => {
+  const web = (id, name, state) => ({ id, connection: "c-web", name, protocol: "ssh", state, tab: true, view: "tab" })
+  const three = [web("s-3", "Web Server (3)", "connecting"), web("s-2", "Web Server (2)", "connected"), web("s-1", "Web Server", "connected")]
+  assert.deepStrictEqual(Model.activeSessions(three).map(s => s.id), ["s-1", "s-2", "s-3"])
+  const starred = [{ id: "c-web", name: "Web Server", favourite: true }]
+  assert.deepStrictEqual(Model.favourites(starred, three), [])
+  assert.deepStrictEqual(Model.favourites(starred, [web("s-2", "Web Server (2)", "connected"), web("s-1", "Web Server", "ended")]), [])
+  assert.deepStrictEqual(Model.favourites(starred, three.map(s => ({ ...s, state: "ended" }))), starred)
+})
+
+// The QML cannot run under node, so the lines that pick the ids are read instead.
+test("a click opens the row's own session, with its connection's switch", () => {
+  const panel = fs.readFileSync(path.join(pluginRoot, "Panel.qml"), "utf8")
+  assert.ok(panel.includes("remote.toggle(connectionOf(row))"))
+  assert.ok(panel.includes("remote.open(row.item.id, opensInWindow(connectionOf(row)))"))
+  const body = fs.readFileSync(path.join(pluginRoot, "PanelBody.qml"), "utf8")
+  assert.ok(body.includes("switchOn: host.opensInWindow(modelData.connection)"))
+  assert.ok(body.includes("switchHint: column.windowHint(modelData.connection)"))
 })
 
 test("favourites: not the ones already running, by name", () => {
@@ -176,8 +198,8 @@ test("a session whose connection is not saved still shows, by its own name and h
   assert.deepStrictEqual(Model.activeSessions([quick]), [quick])
   assert.deepStrictEqual(Model.favourites(connections, [quick]), Model.favourites(connections, []))
   assert.strictEqual(Model.sessionMeta(quick), "RDP · connected")
-  assert.ok(Model.isSafeId(quick.connection))
-  assert.deepStrictEqual(Model.openCommand(quick.connection, false), ["uwsm-app", "--", "omaremote", "open", "q-mfx3k2a9q1"])
+  assert.ok(Model.isSafeId(quick.id))
+  assert.deepStrictEqual(Model.openCommand(quick.id, false), ["uwsm-app", "--", "omaremote", "open", "s-9"])
 })
 
 test("an id that would read as an option never reaches the command line", () => {

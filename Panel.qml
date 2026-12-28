@@ -146,7 +146,8 @@ Panel {
     // Also while installing: the terminal may have been closed before it finished.
     if (row.kind === "install") remote.install()
     else if (row.kind === "session" && Model.isHotkey(row.item)) remote.toggle(connectionOf(row))
-    else remote.open(connectionOf(row), opensInWindow(connectionOf(row)))
+    // A session by its own id: its connection may have others. The switch is the connection's.
+    else remote.open(row.item.id, opensInWindow(connectionOf(row)))
     root.close()
   }
 
